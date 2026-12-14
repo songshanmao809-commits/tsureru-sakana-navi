@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0b5264">
+<title>釣れる魚ナビ</title>
+<style>
+:root{font-family:system-ui,-apple-system,"Noto Sans JP",sans-serif;color:#17313a;background:#eef5f6}
+*{box-sizing:border-box}body{margin:0}.top{background:linear-gradient(135deg,#0b5264,#16869a);color:white;padding:25px 18px}
+.top small{opacity:.85}.top h1{margin:7px 0 5px;font-size:27px}.top p{margin:0;font-size:14px;opacity:.9}
+main{max-width:640px;margin:auto;padding:15px}.card{background:white;border-radius:17px;padding:16px;margin:0 0 13px;box-shadow:0 3px 14px #153b4810}
+h2{font-size:17px;margin:0 0 12px}.muted{color:#647980;font-size:13px;line-height:1.6}
+button{border:0;border-radius:12px;padding:13px 15px;font-size:15px;font-weight:650;cursor:pointer}
+.primary{background:#087b8d;color:white;width:100%}.secondary{background:#e5f2f4;color:#07596a;width:100%;margin-top:9px}
+input,select{width:100%;padding:12px;border:1px solid #cbdadd;border-radius:11px;font-size:16px;margin:5px 0 10px;background:white}
+.status{padding:11px;border-radius:11px;background:#f0f6f7;font-size:14px;line-height:1.55;overflow-wrap:anywhere}
+.rank{display:flex;gap:12px;align-items:center;border:1px solid #dce8ea;border-radius:13px;padding:12px;margin:9px 0}
+.num{font-size:21px;font-weight:800;color:#087b8d;min-width:28px}.rank b{display:block}.rank p{margin:3px 0 0;font-size:12px;color:#647980;line-height:1.45}
+.chip{font-size:11px;background:#e6f4f5;color:#087286;padding:4px 8px;border-radius:20px;white-space:nowrap}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+footer{text-align:center;color:#72858a;font-size:12px;padding:8px 18px 25px}
+</style>
+</head>
+<body>
+<header class="top"><small>海辺の釣り場選びをサポート</small><h1>🎣 釣れる魚ナビ</h1><p>場所と釣り条件から、狙い目の魚を整理</p></header>
+<main>
+<section class="card">
+<h2>① 釣り場を指定</h2>
+<button class="primary" id="gps">📍 GPSで現在地を取得</button>
+<p class="muted">位置情報の使用を聞かれたら「許可」を選んでください。</p>
+<div class="status" id="gpsStatus">現在地はまだ取得していません。</div>
+<div style="height:12px"></div>
+<label for="place"><b>地名から探す</b></label>
+<input id="place" value="東伊豆・稲取" placeholder="例：東伊豆・稲取、熱海、城ヶ島">
+<button class="secondary" id="manual">この場所を使う</button>
+</section>
+
+<section class="card">
+<h2>② 今日の条件</h2>
+<div class="grid">
+<div><label for="time"><b>釣る時間</b></label><select id="time"><option value="night">夜</option><option value="dawn">朝まずめ</option><option value="day">日中</option><option value="dusk">夕まずめ</option></select></div>
+<div><label for="shore"><b>釣り場の地形</b></label><select id="shore"><option value="rock">磯・岩場</option><option value="mixed" selected>磯＋少し砂地</option><option value="sand">砂浜・砂地</option><option value="port">港・堤防</option></select></div>
+<div><label for="method"><b>釣り方</b></label><select id="method"><option value="kago">遠投カゴ釣り</option><option value="swim">泳がせ釣り</option><option value="lure">ルアー</option><option value="sabiki">サビキ</option><option value="any">こだわらない</option></select></div>
+<div><label for="bait"><b>餌</b></label><select id="bait"><option value="live">ウグイなど生き餌</option><option value="okiami">オキアミ</option><option value="fish">切り身・魚餌</option><option value="none">ルアー</option><option value="all">複数使える</option></select></div>
+</div>
+<button class="primary" id="judge">この条件で魚ランキングを見る</button>
+</section>
+
+<section class="card">
+<h2>③ 選んだ釣り場</h2><div class="status" id="chosen">東伊豆・稲取（地名入力の初期設定）</div>
+</section>
+
+<section class="card">
+<h2>④ 狙い目の魚ランキング</h2>
+<p class="muted" id="rankIntro">条件を選んで「ランキングを見る」を押してください。</p>
+<div id="ranking">
+<div class="rank"><span class="num">1</span><div style="flex:1"><b>ヒラメ</b><p>砂地が混じる場所で泳がせ釣りが候補</p></div><span class="chip">条件次第</span></div>
+<div class="rank"><span class="num">2</span><div style="flex:1"><b>青物</b><p>回遊があれば遠投カゴ・泳がせで狙う</p></div><span class="chip">回遊待ち</span></div>
+<div class="rank"><span class="num">3</span><div style="flex:1"><b>根魚</b><p>岩場まわりを探る釣りが候補</p></div><span class="chip">場所次第</span></div>
+</div>
+<p class="muted">※これは入力条件から狙い方を整理する仮ランキングです。現地の魚影・釣果・潮汐・風・波・水温の実測データはまだ連動していません。釣果や釣れやすさを保証するものではありません。</p>
+</section>
+<section class="card">
+<h2>⑤ 次の機能</h2>
+<p class="muted">次は釣り場周辺の潮汐・風・波・水温・直近釣果を取り込み、魚ごとの期待度を更新できるようにします。</p>
+</section>
+</main>
+<footer>釣れる魚ナビ・試作版 2</footer>
+<script>
+const gpsStatus=document.getElementById('gpsStatus'),chosen=document.getElementById('chosen');
+function usePlace(name,detail=''){chosen.textContent=name+(detail?'\\n'+detail:'');try{localStorage.setItem('tsureruFishNavPlace',chosen.textContent)}catch(e){}}
+document.getElementById('gps').addEventListener('click',()=>{
+ if(!navigator.geolocation){gpsStatus.textContent='この環境ではGPSを利用できません。地名入力を使ってください。';return}
+ gpsStatus.textContent='現在地を確認しています…';
+ navigator.geolocation.getCurrentPosition(p=>{
+  const lat=p.coords.latitude.toFixed(5),lon=p.coords.longitude.toFixed(5);
+  gpsStatus.textContent='現在地を取得しました\\n緯度 '+lat+' / 経度 '+lon;
+  usePlace('GPSで取得した場所','緯度 '+lat+' / 経度 '+lon);
+ },e=>{gpsStatus.textContent=e.code===1?'位置情報の許可がありません。ブラウザの設定で許可してください。':'位置情報を取得できませんでした。地名入力も使えます。'}, {enableHighAccuracy:true,timeout:12000,maximumAge:60000});
+});
+document.getElementById('manual').addEventListener('click',()=>{
+ const n=document.getElementById('place').value.trim();if(!n){chosen.textContent='地名を入力してください。';return}usePlace(n);
+});
+document.getElementById('judge').addEventListener('click',()=>{
+ const t=document.getElementById('time').value,s=document.getElementById('shore').value,m=document.getElementById('method').value,b=document.getElementById('bait').value;
+ let scores={ '青物':2,'ヒラメ':2,'アジ・サバ':2,'根魚':2,'真鯛':1 };
+ let notes={
+ '青物':'回遊があるかが大きな鍵。遠投カゴ・泳がせ・ルアーが候補。',
+ 'ヒラメ':'砂地やかけ上がり、ベイトの有無を確認。泳がせ釣りが候補。',
+ 'アジ・サバ':'群れの回遊次第。カゴ釣り・サビキが候補。',
+ '根魚':'岩場や根の際を丁寧に探る。根掛かりに注意。',
+ '真鯛':'潮通しのよい場所でカゴ釣りなどが候補。'
+ };
+ if(s==='mixed'||s==='sand')scores['ヒラメ']+=2;
+ if(s==='rock'||s==='mixed')scores['根魚']+=2;
+ if(t==='dawn'||t==='dusk'){scores['青物']++;scores['ヒラメ']++;scores['アジ・サバ']++;}
+ if(t==='night')scores['根魚']+=2;
+ if(m==='kago'){scores['青物']+=2;scores['真鯛']+=2;scores['アジ・サバ']++;}
+ if(m==='swim'){scores['ヒラメ']+=3;scores['青物']++;}
+ if(m==='lure'){scores['青物']+=2;scores['ヒラメ']++;scores['根魚']++;}
+ if(m==='sabiki')scores['アジ・サバ']+=3;
+ if(b==='live'){scores['ヒラメ']+=2;scores['青物']++;}
+ if(b==='okiami'){scores['アジ・サバ']++;scores['真鯛']++;}
+ if(b==='fish')scores['根魚']++; 
+ const ordered=Object.entries(scores).sort((a,b)=>b[1]-a[1]);
+ const rank=document.getElementById('ranking');rank.innerHTML='';
+ ordered.forEach(([fish,score],i)=>{
+  const level=score>=6?'条件との相性高め':score>=4?'候補':'条件次第';
+  const el=document.createElement('div');el.className='rank';
+  const no=document.createElement('span');no.className='num';no.textContent=i+1;
+  const body=document.createElement('div');body.style.flex='1';
+  const title=document.createElement('b');title.textContent=fish;
+  const desc=document.createElement('p');desc.textContent=notes[fish];
+  const chip=document.createElement('span');chip.className='chip';chip.textContent=level;
+  body.append(title,desc);el.append(no,body,chip);rank.append(el);
+ });
+ document.getElementById('rankIntro').textContent='入力した釣る時間・地形・釣り方・餌との相性順です。';
+});
+try{const saved=localStorage.getItem('tsureruFishNavPlace');if(saved)chosen.textContent=saved}catch(e){}
+</script>
+</body></html>
